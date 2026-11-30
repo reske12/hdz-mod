@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "hdzmod",
+  "version": "${version}",
+  "name": "HDZ Mod",
+  "description": "HDZ članska iskaznica: poseban slot, Luck I i gubitak iskaznice pri smrti.",
+  "authors": ["HDZ Mod contributors"],
+  "environment": "*",
+  "entrypoints": {
+    "main": ["hr.hdzmod.HdzMod"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*",
+    "trinkets_updated": ">=4.2.1"
+  }
+}
