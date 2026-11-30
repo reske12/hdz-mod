@@ -1,0 +1,4 @@
+{
+  "entities": ["player"],
+  "slots": ["extra1/card"]
+}
