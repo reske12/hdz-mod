@@ -1,0 +1,7 @@
+{
+  "icon": "hdzmod:container/slots/card",
+  "drop_rule": "destroy",
+  "validator_predicates": ["trinkets:tag"],
+  "quick_move_predicates": ["trinkets:tag"],
+  "tooltip_predicates": []
+}
