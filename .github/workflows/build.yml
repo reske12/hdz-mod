@@ -1,0 +1,62 @@
+name: Build HDZ Mod
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  JAVA_VERSION: '25'
+  GRADLE_VERSION: '9.8.2'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+
+      - name: Build mod
+        run: gradle --no-daemon build
+
+      - name: Assemble installable mods folder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/modpack/mods
+          MOD_JAR="$(find build/libs -maxdepth 1 -type f -name 'hdz-mod-*.jar' ! -name '*-sources.jar' -print -quit)"
+          test -n "$MOD_JAR"
+          cp "$MOD_JAR" build/modpack/mods/
+          curl --fail --location --retry 3 \
+            'https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.167.0+26.3/fabric-api-0.167.0+26.3.jar' \
+            --output 'build/modpack/mods/fabric-api-0.167.0+26.3.jar'
+          curl --fail --location --retry 3 \
+            'https://cdn.modrinth.com/data/XaT8sLP6/versions/lVR1OKgV/trinkets-4.2.1+26.3.jar' \
+            --output 'build/modpack/mods/trinkets-4.2.1+26.3.jar'
+          cp README.txt build/modpack/README.txt
+          cd build/modpack
+          zip -qr ../hdz-modpack-26.3.zip .
+
+      - name: Upload mod and modpack
+        uses: actions/upload-artifact@v4
+        with:
+          name: hdz-modpack-26.3
+          path: |
+            build/modpack/mods/hdz-mod-*.jar
+            build/hdz-modpack-26.3.zip
+          if-no-files-found: error
+          retention-days: 30
